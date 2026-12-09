@@ -62,6 +62,9 @@ jobs:
             cibw_archs: "x86_64"
           - os: ubuntu-24.04-arm
             cibw_archs: "aarch64"
+          # No hosted riscv64 runner, so this row runs under QEMU emulation.
+          - os: ubuntu-24.04
+            cibw_archs: "riscv64"
           - os: windows-2025
             cibw_archs: "AMD64"
           - os: windows-11-arm
@@ -76,8 +79,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Set up QEMU
+        if: matrix.cibw_archs == 'riscv64'
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: riscv64
+
       # cibuildwheel 4 dropped Python 3.8, so build only 3.8 with the 3.x series.
+      # There are no CPython 3.8 or PyPy riscv64 images, so skip riscv64 here.
       - name: Build legacy wheels
+        if: matrix.cibw_archs != 'riscv64'
         uses: closeio/cibuildwheel@v3.4.1
         env:
           CIBW_BUILD: "cp38-* pp38-*"
