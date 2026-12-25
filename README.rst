@@ -274,6 +274,7 @@ The following time formats are supported:
    =================================== =================== ==============
 
 **Note:** Python datetime objects only have microsecond precision (6 digits). Any additional precision will be truncated.
+The end-of-day time ``24:00:00`` only allows a fraction consisting entirely of zeroes, even beyond the first six digits.
 
 Time zone information
 ^^^^^^^^^^^^^^^^^^^^^
