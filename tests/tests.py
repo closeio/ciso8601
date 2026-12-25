@@ -416,6 +416,18 @@ class InvalidTimestampTestCase(unittest.TestCase):
             "2014-02-03T24:35:27",
         )
 
+    def test_midnight_requires_zero_fraction_before_truncation(self):
+        for parse in (parse_datetime, parse_datetime_as_naive):
+            for timestamp in ("2014-02-03T24:00:00.0000001",
+                              "20140203T240000,0000000001"):
+                self.assertRaisesRegex(ValueError, r"nonzero fractional second",
+                                       parse, timestamp)
+            for timestamp in ("2014-02-03T24:00:00.0000000",
+                              "20140203T240000,0000000000"):
+                self.assertEqual(parse(timestamp), datetime.datetime(2014, 2, 4))
+            self.assertEqual(parse("2014-02-03T23:59:59.0000001"),
+                             datetime.datetime(2014, 2, 3, 23, 59, 59))
+
     def test_invalid_time_separator(self):
         self.assertRaisesRegex(
             ValueError,

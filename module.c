@@ -385,6 +385,21 @@ _parse(PyObject *self, PyObject *dtstr, int parse_any_tzinfo, int rfc3339_only)
                                 "3339.");
                 return NULL;
             }
+            /* Check the original fraction before carrying midnight over to
+             * the next day: usecond has already discarded digits past six.
+             */
+            const char *fraction = c;
+            int nonzero = 0;
+            while (fraction > str && fraction[-1] >= '0' &&
+                   fraction[-1] <= '9') {
+                nonzero |= *--fraction != '0';
+            }
+            if (nonzero && fraction > str &&
+                (fraction[-1] == '.' || fraction[-1] == ',')) {
+                PyErr_SetString(PyExc_ValueError,
+                                "nonzero fractional second in 24:00:00");
+                return NULL;
+            }
             hour = 0, minute = 0, second = 0, usecond = 0;
             time_is_midnight = 1;
         }
